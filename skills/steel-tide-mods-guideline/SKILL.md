@@ -518,10 +518,10 @@ A prop draws with the sheet `d.<id>` in `sprites`, and its variants with `d.<id>
 | `missileProof` | boolean | units only |  | no guided anti-air missile locks on it or harms it: a drone too small and slow for a seeker (the Hornet); the guns still reach it |
 | `limit` | integer 1–200 | units only |  | at most this many a faction in the field at once (the Hornet's 10); a line still takes more, and holds each finished one at the door until one is spent |
 | `altitude` | number 0–64 | units only | 12 | an aircraft's drawn height, px |
-| `airframe` | number 1–400 | units only | four times `radius` | an aircraft's drawn size in flight, world px: the longest it measures across its art, span or length. In the sky it pushes only its own kind of its own side at its own height, by a circle a quarter that wide |
+| `airframe` | number 1–400 | units only | four times `radius` | an aircraft's drawn size in flight, world px: the longest it measures across its art, span or length. In the sky it pushes only its own kind of its own side at its own height, by a circle a quarter that wide, and it is packed with its flight, sharing a round that strikes one of them, inside a circle half that wide (or `radius`, if wider) |
 | `fireOnMove` | boolean | units only |  | keeps shooting on a plain move |
 | `burnMult` | number 0–4 |  | 1 | what fire on the ground does to it, as a multiplier (the Drake's 0.5, the Flame Thrower's 0) |
-| `trail` | tread \| tire \| wake \| none | units only | by domain | the mark it leaves, and the sound of it: treads and tyres are heard rolling; `none` for a unit on foot or a hovercraft, which neither cuts a rut nor is heard as an engine |
+| `trail` | tread \| tire \| wake \| none | units only | by domain | the mark it leaves, the sound of it and, on land, how it steers: treads come round on the spot, tyres only as they roll, and both are heard rolling; `none` for a unit on foot or a hovercraft, which neither cuts a rut nor is heard as an engine |
 | `onFoot` | boolean | units only |  | soldiers rather than a machine: it dies without a vehicle's blast, leaves no burnt hull and shows no headlights at night; its death looks and sounds like what a `destroyed` rule gives it. Pair it with `trail: "none"` |
 | `shadow` | boolean |  | true | the shadow the game casts for it: a unit's hull and turret silhouettes, a step to the south-east on the ground, further off in the air; a building's gun's, on its roof; `false` when the art brings its own, or none is wanted (a submarine casts none) |
 | `sprite` | string |  | this mod's u.<id> sheet, else the base's art | the body's atlas key: one of this mod's sheets, or a vanilla key to borrow its art |
@@ -565,6 +565,7 @@ An `upgradeOf` def becomes upgrade-only (never placed directly): the named build
 | `homing` | boolean |  |  | the round tracks its target |
 | `interceptable` | boolean |  |  | point defence may shoot it down |
 | `rack` | integer 2–8 |  |  | rounds held ready and loaded one at a time, `reload` seconds each, where it stands: it fires whenever one is loaded, every round it has `burstDelay` apart, and its reload bar is a segment a round; with a `burst`, each is a pod of that many rounds, loaded as one and fired together from its own muzzles, and at a target only the pods it needs go |
+| `loadsStill` | boolean |  |  | its reload runs only while the unit stands still: driving, turning or rolling to a stop holds the load where it is, and a round already loaded still fires on the move |
 | `interceptRounds` | integer 1–20 |  | 1 | point-defence rounds it takes to shoot one of its rounds down; a hit short of that strikes sparks and the round flies on |
 | `arc` | boolean |  |  | a ballistic arc (artillery) |
 | `turret` | boolean |  | true when the def has a turretSprite | fired from the rotating part |
@@ -685,7 +686,7 @@ Barrel recoil is available to any definition with a rotating turret: put `recoil
 | `map` | string | yes |  | a path in this pack’s maps; at most 128 × 128 tiles and 200 placed units/buildings |
 | `camera` | { tx, ty, zoom } | yes |  | opening framing: { tx, ty, zoom } |
 | `cameraEnd` | { tx, ty, zoom } |  |  | end framing for a 13-second drift; omitted holds camera |
-| `weather` | clear \| rain \| snow |  | clear | weather held throughout the cut |
+| `weather` | clear \| rain \| storm \| snow \| blizzard |  | clear | weather held throughout the cut |
 | `minutes` | number 0–24 |  | 6 | held day-cycle time: 0 dawn, 6 noon, 12 dusk, 18 midnight |
 | `seed` | integer 0–2147483647 |  | 1 | simulation seed |
 | `orders` | { owner, tx, ty }[] |  |  | opening attack-move targets for the map’s mobile units, by owner |
@@ -711,7 +712,7 @@ Supply a nonempty queue to replace the home-menu reel. It repeats in listed orde
 | `tracks` | track[] |  |  | up to 32 custom recordings (64 with large capacity), each with an id and file |
 | `menu` | track id[] |  |  | ordered repeating queue for menus; also used for setup unless setup is supplied. Omitted keeps the previous queue; [] is silence |
 | `setup` | track id[] |  |  | optional separate queue for match setup |
-| `battle` | track id[] |  |  | ordered repeating queue during battle. Omitted keeps the previous queue; [] is silence. Built-in IDs: menu, glassline-drive, setup, cold-front, victory, defeat, action-stations, weapons-hold, contact-front, danger-close, steel-rain, hold-the-line, breach, final-count, last-reserve, stand-down |
+| `battle` | track id[] |  |  | ordered repeating queue during battle. Omitted keeps the previous queue; [] is silence. Built-in IDs: menu, setup, cold-front, victory, defeat, action-stations, weapons-hold, contact-front, danger-close, steel-rain, hold-the-line, breach, final-count, last-reserve, stand-down |
 
 | field | type | required | default | meaning |
 | --- | --- | --- | --- | --- |
@@ -720,7 +721,7 @@ Supply a nonempty queue to replace the home-menu reel. It repeats in listed orde
 
 Each supplied queue replaces that slot, plays in listed order and repeats, keeping the normal gaps, music volume and pause behavior. Keep built-in IDs to mix original tracks with your own; use only your own IDs for a complete replacement. Omitted queues keep the previous selection; an empty queue silences the slot. The last active pack supplying a slot wins. Disabling it restores the preceding pack or the original shuffle. A music-only pack uses `defs: []`. Victory and defeat remain unchanged. Tracks travel with the other mod assets, within the existing total asset limit.
 
-Built-in music IDs by original slot: menu: menu, glassline-drive; setup: setup, cold-front; victory: victory; defeat: defeat; battle: action-stations, weapons-hold, contact-front, danger-close, steel-rain, hold-the-line, breach, final-count, last-reserve, stand-down. Any of these IDs may appear in a custom queue; an unshipped file is skipped.
+Built-in music IDs by original slot: menu: menu; setup: setup, cold-front; victory: victory; defeat: defeat; battle: action-stations, weapons-hold, contact-front, danger-close, steel-rain, hold-the-line, breach, final-count, last-reserve, stand-down. Any of these IDs may appear in a custom queue; an unshipped file is skipped.
 
 ### A sound (`sounds[]`)
 
