@@ -1055,7 +1055,7 @@ A mod may carry maps: files the game's Scenario Editor exports (`.steel-tide-map
 
 ## Listing
 
-A mod may carry a listing: `LISTING.md` beside mod.json, the long account of it that its page on the website and its plate in the game show under its screenshots, where `description` is the one line for a list. Say what the mod adds and how it plays — its sides, the kind of units and buildings, what is its own about them, the maps it carries — and credit whoever made what it ports. Write it in English; `LISTING.zh.md` and `LISTING.ko.md` carry the other languages the game speaks, each read in place of the English by players of that language. A listing is at most 6000 characters in each language.
+A mod may carry a listing: `LISTING.md` beside mod.json, its storefront: the page on the website and its plate in the game show it under the screenshots, where `description` is the one line for a list. Write it to sell the mod to a player deciding whether to install it, not to describe its insides: open on what makes it worth playing — the war it puts on the map, its sides and what is their own, the moments a match gives — and keep every line to what a player would want it for. How its systems work button by button, its limits and caps, and how it was made or ported belong in its README. Close by crediting whoever made what it ports. Write it in English; `LISTING.zh.md` and `LISTING.ko.md` carry the other languages the game speaks, each read in place of the English by players of that language. A listing is at most 6000 characters in each language.
 
 It takes a small part of Markdown, so the file reads the same on a repository's preview, on the website and in the game:
 
