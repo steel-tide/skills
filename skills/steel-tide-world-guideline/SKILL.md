@@ -61,7 +61,7 @@ const terrain = Buffer.from(bytes).toString("base64");
 | --- | --- |
 | `id`, `name` | its id and its name in the library |
 | `map` | a key of `maps` |
-| `cfg` | the match: `{ "mode": "sandbox", "mapKey": "custom", "seed": n, "fog": bool, "popCap": n, "startMetal": n, "players": Seat[] }`, and optionally `weather` ("clear", "rain", "snow", "random"), `tech` (research on), `buildRadius` (false lets players build anywhere), `productionSlotsPerHQ` |
+| `cfg` | the match: `{ "mode": "sandbox", "mapKey": "custom", "seed": n, "fog": bool, "popCap": n, "startMetal": n, "players": Seat[] }`, and optionally `weather` ("clear", "rain", "storm", "snow", "blizzard", "random"), `tech` (research on), `buildRadius` (false lets players build anywhere), `productionSlotsPerHQ` |
 | `cfg.players` | one to eight seats: `{ "isHuman": bool, "team": 0–7, "difficulty"?: "relaxed" \| "standard" \| "seasoned" \| "veteran", "scripted"?: true, "bystander"?: true, "spawn"?: n }`. A human seat is a person; otherwise the computer plays it, unless `scripted`: then it has no mind of its own and does only what triggers make it do (the right seat for waves and set pieces). `bystander` (with `scripted`, on a team of its own) is civilians: nobody's foe on the interface, never defeated; give its units `untargetable` so no gun picks them out. `spawn` picks a map spawn other than its own index |
 | `resultPolicy` | "conquest": the last side with a base wins, and triggers may end it earlier. "scripted": only a `result` action ends the match |
 | `defaultBases` | every seat opens with a headquarters and engineers on its spawn |
