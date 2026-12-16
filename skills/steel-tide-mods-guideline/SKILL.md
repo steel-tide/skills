@@ -5,7 +5,7 @@ license: MIT
 ---
 # Making a Steel Tide mod: a brief for a coding agent
 
-You are helping make a mod for Steel Tide (https://steelti.de), a browser real-time strategy game.
+You are helping make a mod for Steel Tide (https://steeltide.io), a browser real-time strategy game.
 A mod adds units, buildings and upgrade levels, and gives them behaviour of their own — forms they turn into, units they spawn, buttons on their cards, planes they carry, weapons that look like nothing in the game (see Behaviour). Its data cannot change the game's rules, its interface, or an existing unit or building: it only adds, and everything it adds is switched off with it. Rules and interface of a mod's own — a second resource, a planning mode — are code it ships (see Extension packages), which runs only in a match played with the mod.
 Read this whole brief once, then work from the tables. When in doubt, prefer the smallest mod that plays.
 
@@ -23,7 +23,7 @@ my-mod/
   README.md         optional
 ```
 
-The game lists the mods of its registry under Settings → Mods, and the website at https://steelti.de/mods. The registry is not taking submissions: a mod you make plays from its folder, a zip of it or a server of your own (see Test).
+The game lists the mods of its registry under Settings → Mods, and the website at https://steeltide.io/mods. Publishing to it is by invitation, from the author's own account: `steel mod check <folder>` is its check and `steel mod publish <folder>` sends it, which is the author's to run, never yours, as it agrees to the submission terms for them. Any mod plays from its folder, a zip of it or a server of your own (see Test).
 
 ## The manifest, minimal
 
@@ -1073,7 +1073,7 @@ node --input-type=module -e "import { parseListing } from './steel-tide-mod.mjs'
 
 ## Tags
 
-`tags` names up to 8 words from a fixed vocabulary, which the registry's list at https://steelti.de/mods is filtered by, a box for each word, and which the mod's page and its plate in the game show. Tag the mod as a player looking for a mod like it would tick the boxes: its kind, its theme and what the fighting is about, as many of each as are plainly true. A word that does not hold is worse than none: the player who ticks it finds the mod and leaves. A word the game does not know is dropped with a warning (a newer game's vocabulary may have it), and the registry refuses one.
+`tags` names up to 8 words from a fixed vocabulary, which the registry's list at https://steeltide.io/mods is filtered by, a box for each word, and which the mod's page and its plate in the game show. Tag the mod as a player looking for a mod like it would tick the boxes: its kind, its theme and what the fighting is about, as many of each as are plainly true. A word that does not hold is worse than none: the player who ticks it finds the mod and leaves. A word the game does not know is dropped with a warning (a newer game's vocabulary may have it), and the registry refuses one.
 
 | group | tag | meaning |
 | --- | --- | --- |

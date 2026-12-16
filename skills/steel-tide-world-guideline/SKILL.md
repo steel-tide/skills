@@ -5,7 +5,7 @@ license: MIT
 ---
 # Making a Steel Tide world: a brief for a coding agent
 
-You are helping make a world for Steel Tide (https://steelti.de), a browser real-time strategy game.
+You are helping make a world for Steel Tide (https://steeltide.io), a browser real-time strategy game.
 A world is one JSON file (`*.steel-tide-world`) that carries maps, **game modes** (the format calls them scenarios: who plays, how the match opens, how it ends, and a trigger program that runs it), campaigns that chain game modes into missions, unit packs, its own text in every language, and images and sounds. The game's World Editor reads and writes exactly this file, so anything written here can be opened and finished there.
 Read this whole brief once, start from the example at the end, and check the file after every change (see Check). When in doubt, prefer the smallest world that plays.
 
