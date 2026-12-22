@@ -97,7 +97,7 @@ room sets it up and starts it:
 ```bash
 steel lobby                                   # seats, map, mode, time limit, factions on offer
 steel lobby slot 1 ai:veteran                 # a seat: human, ai[:relaxed|standard|seasoned|veteran] or closed
-steel lobby set --map caldera --time-limit 45 # the match; steel help lobby has every setting
+steel lobby set --map lucerne --time-limit 45 # the match; steel help lobby has every setting
 steel lobby recruit                           # list the room for strangers (five minutes, renewable)
 steel start
 ```
