@@ -367,14 +367,18 @@ A mod may bring a tech tree of its own beside the game's. Each node is researche
 | `id` | id | yes |  | unique terrain variant id, prefixed with the mod id and a dash |
 | `name` | text | yes |  | the terrain style name in the editor |
 | `base` | grass \| sand \| road \| mud \| marsh \| snow \| rubble \| ice \| city | yes |  | the existing terrain whose movement, construction and combat behavior stays unchanged |
-| `texture` | string |  |  | flat terrain material: a ter.<mod id>-<name> sheet in this pack; city uses its city materials instead |
-| `city` | { roof, wall, window, lamp, roofTexture, wallTexture, groundTexture, signTexture, accent, accent2, architecture } |  |  | materials, lights and optional visual architecture; only with base city |
+| `texture` | string |  |  | flat terrain material: a ter.<mod id>-<name> sheet in this pack; left out, the ground is the game's own; city uses its city materials instead |
+| `photo` | boolean |  | false | the texture is a photograph of the ground from straight above, `fw` world px across: the game lays it as it lays its own, at twice the world's px, with soft edges the ground beside it grows over (see below) |
+| `marks` | boolean |  | true | only with base road: false is a road with no lane lines, no crossings and no kerbs beside a town, as a cart track is |
+| `city` | { roof, wall, window, lamp, roofTexture, wallTexture, groundTexture, signTexture, accent, accent2, architecture, kit, pavement } |  |  | materials, lights and optional visual architecture; only with base city |
 | `color` | string |  |  | its paint on the minimap, the map cards and the catalogue thumbnails, #RRGGBB; absent is the base terrain’s colour |
 | `nature` | { wildlife, cover } |  |  | what lives on it: the base’s scrub and creatures unless said otherwise (see below) |
 
 Terrain variants add map-selected appearances without changing terrain numbers, movement, construction, cover or city destruction. Enabling a mod alone never repaints a vanilla map. A map opts in with `"terrainVariants": { "city": "my-mod-city" }`; the editor preserves these bindings in saves and exports. A map whose variant is missing or switched off shows its ordinary base terrain. A terrain-only pack uses `"defs": []`.
 
 Terrain materials are single-frame, square sheets named `ter.<mod id>-<name>`, declared in `sprites` with equal whole `fw` and `fh` (4–512; 128 recommended). `teams`, `stripBg`, `rotated`, `fitFootprint` and `freezeStatic` are false; their false defaults preserve the image. Anchors, mounts, animation states/regions and pivots are not supported. Keep flat materials opaque and seamless, without painted buildings, text, cast shadows or transparent cutouts. `city.signTexture` may instead contain sign artwork. A variant can reference only terrain sheets in its own pack. A variant may name a `color` (#RRGGBB): its paint on the minimap, the map cards and the catalogue's thumbnails wherever a map binds it, so a plain riding the sand base need not read as sand there; absent, the base terrain's colour is used.
+
+A flat variant without a `texture` is the game's own ground under the variant's name, its `color`, `nature` or `marks` alone changed: the way to a meadow with less scrub, or a road with no lines. A `texture` with `photo: true` is laid as the game lays its own photographs of grass and earth: at two px to a world px, so draw it at 1024 px with `fw` and `fh` 512; its edges wander off the grid and the ground beside it grows over them; the grass, the roads and the snow beside it keep the game's look. Without `photo` a texture is laid at one px to a world px. Draw a photograph from straight above in even light with the sun in the west, one material from edge to edge, 0.31 m to a world px; an even mean over the whole of it hides the repeat. On `road` with `marks: false` it is a dirt track: ragged at its edges, worn in two ruts where the wheels run, with grass down the middle.
 
 #### City appearance (`terrains[].city`)
 
@@ -391,8 +395,10 @@ Terrain materials are single-frame, square sheets named `ter.<mod id>-<name>`, d
 | `accent` | string |  |  | primary architectural lighting color, #RRGGBB |
 | `accent2` | string |  |  | secondary architectural lighting color, #RRGGBB |
 | `architecture` | { forms, minStoreys, maxStoreys, coverage, greenery, equipment, facade } |  |  | optional building kit; omitted keeps ordinary city geometry |
+| `kit` | building[] |  |  | the pack's own buildings, up to 64: the town is laid out as the game's is and built from these instead (see below); not with `architecture` |
+| `pavement` | boolean |  | true | false is a town with no kerbs, no paving slabs and no lamp posts: the ground between its buildings is `groundTexture`, trodden out to the edge of the block, and its plots stand behind wattle fences |
 
-A city variant supplies colors, materials or a visual architecture kit while preserving city tile collision, cover and destruction rules. Without `architecture`, city geometry stays exactly ordinary. Flat base terrains require `texture`; cities instead use `roofTexture`, `wallTexture` and `groundTexture`, with `signTexture` for architectural signs. Unsupported bases such as water, forest and cliffs cannot be declared as flat material variants.
+A city variant supplies colors, materials or a visual architecture kit while preserving city tile collision, cover and destruction rules. Without `architecture`, city geometry stays exactly ordinary. Flat base terrains use `texture`; cities instead use `roofTexture`, `wallTexture` and `groundTexture`, with `signTexture` for architectural signs. Unsupported bases such as water, forest and cliffs cannot be declared as flat material variants.
 
 #### City architecture (`terrains[].city.architecture`)
 
@@ -407,6 +413,22 @@ A city variant supplies colors, materials or a visual architecture kit while pre
 | `facade` | ribbon \| panel \| industrial |  | panel | wall structure: ribbon windows, panel cladding or industrial frames |
 
 The optional kit changes visible building forms, storeys, lot coverage, planting, rooftop equipment and facade treatment. It never changes terrain height, passability or combat. `forms` lists distinct supported forms. Storey bounds use the documented defaults when omitted and must satisfy `minStoreys <= maxStoreys`. The existing damage states still control collapsed buildings and extinguished signs.
+
+#### A town of its own (`terrains[].city.kit[]`)
+
+| field | type | required | default | meaning |
+| --- | --- | --- | --- | --- |
+| `sprite` | string | yes |  | its picture, a town.<mod id>-<name> sheet in this pack |
+| `kind` | house \| row \| block \| tower \| shop \| works \| civic \| lockup \| yard | yes |  | what it is, which is where it stands: a `house` in its plot, a `row` or a `block` on a street, a `tower` in the middle, a `shop`, a `works`, a `civic` building, a `lockup` (a shed or stall for a strip too thin for a house), a walled `yard` where no building fits |
+| `w` | integer 12–320 | yes |  | its width on the ground, world px: the sheet's `fw` |
+| `h` | integer 12–400 | yes |  | its picture's height, world px: the sheet's `fh` |
+| `wall` | integer 1–320 | yes |  | rows of the picture, from its foot, that are the front wall: what is above them is the roof, as deep as the ground it stands on |
+| `storeys` | integer 1–24 |  | 1 | its storeys, for the shadow it throws and the windows lit after dark |
+| `in` | (village \| town \| city)[] |  | village, town, city | the sizes of town it stands in: a block of up to 36 tiles is a `village`, up to 180 a `town`, more a `city` |
+| `weight` | number 0.1–100 |  | 5 | how often it is picked among those that fit |
+| `once` | boolean |  | false | at most one a block, as a town has one church |
+
+A `kit` replaces the game's buildings on every map that binds the variant: the layout is the game's — blocks, lots, lined streets, yards, trees — and what it stands is the pack's. A building is one picture in the building camera, its roof from above and its front wall under it, facing south, in its own colours, cut to its outline: nothing stands past its sides or in front of its wall, and it throws no shadow (the town throws its own). `wall` rows from the foot are the wall; the rows above, the roof, are as deep as the ground it stands on. A street that runs askew is built along: the picture is turned with it, its roof as painted, or as a second sheet `<key>.roofs` paints it from straight above at −45°, −22.5°, 22.5° and 45° (four frames, `w` × `h − wall`). Give every size of town (`in`) houses or rows of several widths from 40 to 120 px, a few lock-ups 24 to 90 px wide and no deeper than 22, and three or more yards for a town's leftover ground; a building is not stood twice near itself, so a town of ten looks built and one of three looks stamped. A town over open water keeps the game's own. Nothing of it is read by the simulation: a town tile is cover and an obstacle whatever stands on it.
 
 #### Nature (`terrains[].nature`)
 
@@ -1051,9 +1073,9 @@ The carrier comes with its planes aboard. While it has work — what its player 
 | --- | --- | --- | --- | --- |
 | `moving` | [first, last] or [first, last, fps] |  |  | `[first, last]` frames played while it moves, or `[first, last, fps]` |
 | `idle` | [first, last] or [first, last, fps] |  | frame 0 | the frames while it stands |
-| `firing` | [first, last] or [first, last, fps] |  |  | the frames within a reload of its last shot; before moving and idle |
+| `firing` | [first, last] or [first, last, fps] |  |  | the frames within a reload of its last shot; before moving and idle. At 0 fps they play once over the reload, the first as the shot leaves, and only while it stands |
 
-On a unit's body sheet, the frames played by what it is doing instead of one loop: the `firing` range within a reload of its last shot, else the `moving` range while it moves, else `idle`. A sheet without `anims` rolls its frames while the unit moves and rests on the first, as treads do.
+On a unit's body sheet, the frames played by what it is doing instead of one loop: the `firing` range within a reload of its last shot, else the `moving` range while it moves, else `idle`. A `firing` range at 0 fps keeps time with the gun: it plays once over the reload, its first frame the shot itself (the bowstring let go, the lance driven home) and its last the ready stance, and on the move it gives way to `moving`, so a man's legs never stand still under him. A sheet without `anims` rolls its frames while the unit moves and rests on the first, as treads do.
 
 ## Maps
 
