@@ -491,7 +491,7 @@ A prop draws with the sheet `d.<id>` in `sprites`, and its variants with `d.<id>
 | `armsAtBase` | number 0–64 | units only |  | a launcher: fabricates its warheads only within this many tiles of one of its own bases of its kind (a naval yard for a hull, an airbase for an aircraft; and, an `underwater` one, only on the surface), and holds the work otherwise (the Kraken's and the Wraith's 4) |
 | `rearmTime` | number 0.1–600 |  | 15 | seconds to fill every gun that carries `ammo` from empty, at a base of its kind |
 | `hatch` | number 0–30 |  |  | a launcher: seconds its doors take to open before the warhead leaves, and to close after; none fires on the spot |
-| `antiWarhead` | boolean |  |  | its anti-air may fire on a nuclear warhead without a veteran's rank |
+| `antiWarhead` | boolean |  |  | true: its anti-air may fire on a nuclear warhead without a veteran's rank; false: it never may, at any rank; left out, a unit may from rank 2 |
 | `interceptRange` | number 0–64 |  |  | point defence: reach in tiles |
 | `interceptMag` | integer 1–200 |  |  | point defence: rounds ready |
 | `interceptReload` | number 0.05–600 |  |  | point defence: seconds per round replaced |
@@ -651,10 +651,14 @@ An aircraft's rotors and propellers are data, as its turret rings are: up to 8, 
 | --- | --- | --- | --- | --- |
 | `key` | string | yes |  | `u.<id>` for a body, `tur.<id>` for a rotating part, `dec.<name>` for a decal, `prj.<name>` for a round and `fx.<name>` for an effect a weapon's look or a rule plays; `ter.<mod id>-<name>` for terrain materials; `d.<prop id>` for a prop (`d.<prop id>2`… its variants); never a vanilla key |
 | `file` | string | yes |  | the image, relative to mod.json (PNG, WebP or JPEG) |
-| `frames` | integer 1–64 |  | 1 | animation frames, left to right in one strip |
+| `frames` | integer 1–96 |  | 1 | animation frames, left to right in one strip |
+| `cols` | integer 1–96 |  |  | frames a row, when the strip is laid out as a grid: a WebP is at most 16383 px a side |
 | `fw` | number 4–512 |  | the footprint (a building) or the image | in-game frame width, whole world px |
 | `fh` | number 4–512 |  |  | in-game frame height, whole world px |
 | `rotated` | boolean |  |  | one up-facing image; the game bakes the 24 headings (hulls, turrets) |
+| `headings` | boolean |  |  | a building's gun (`tur.`) rendered from a 3D model: its `frames` are the gun at that many headings in the building camera, frame i turned i/frames of a turn clockwise from north, its ring at the frame's centre; drawn as it is, never turned (see Art) |
+| `tilt` | number 0–90 |  | 45 | with `headings`: the camera's pitch the gun was rendered at, degrees |
+| `muzzleHeight` | number 0–200 |  | 0 | with `headings`: the muzzles' height over the ring, world px; the def says the same in its own `muzzleHeight` |
 | `pivotX` | number 0–1 |  | 0.5 | rotation pivot, as a fraction of the frame |
 | `pivotY` | number 0–1 |  | 0.5 | rotation pivot, as a fraction of the frame |
 | `anchorY` | number 0–512 |  |  | px from the top to the footprint centre (tall buildings) |
@@ -662,6 +666,7 @@ An aircraft's rotors and propellers are data, as its turret rings are: up to 8, 
 | `barrels` | [left, top, right, bottom][] |  |  | exposed barrel rectangles, each `[left, top, right, bottom]` in 0–1 fractions of the up-facing source frame, in muzzle firing order; leave mantlets fixed. Pair with weapon `recoil` (art px) |
 | `fps` | number 0–60 |  |  | animation speed |
 | `teams` | boolean |  | true | recolour magenta per faction; `false` draws the sheet as painted for every faction, and for the wreck |
+| `teamShading` | boolean |  |  | keep the light and shade painted on the magenta when it is recoloured: for shaded art, as a render is, rather than flat pixel art |
 | `ss` | integer 1–4 |  |  | supersample factor; omit to let the game choose |
 | `fitFootprint` | boolean |  |  | scale the drawn content to fill the frame |
 | `animRegion` | [x0, y0, x1, y1] |  |  | where the animation lives, `[x0, y0, x1, y1]` fractions; the rest is frozen |
@@ -1117,6 +1122,7 @@ node --input-type=module -e "import { parseListing } from './steel-tide-mod.mjs'
 - Hulls, turrets and everything that turns: draw ONE image facing UP and set `"rotated": true`; the game bakes the 24 headings. `fw`/`fh` are the in-game size of that up-facing image in world px (a tank hull is about 24×24; the image itself may be any resolution, 2–4× is best). `pivotX`/`pivotY` put the pivot on the turret ring (default centre).
 - Buildings: one strip of frames, not rotated, drawn with a slight top-down southern tilt. The footprint is the bottom `fw×32` by `fh×32` px of the frame; anything above overhangs the terrain behind (towers, masts). Width, height and anchor are sized from the def's footprint automatically.
 - A building with a gun that turns is two sheets like a hull and turret: the body with an empty ring and `"mount": [fx, fy]` saying where the ring sits as fractions of the frame, and a `tur.<id>` sheet for the gun; its weapons carry `"turret": true`.
+- A building's gun may instead be a 3D model's renders, tilted as the building is: a `tur.<id>` sheet with `"headings": true`, its `frames` (96 is what the game's own have) the gun turned clockwise from north, a frame each, all in square cells with the ring at the centre (`"fw"` = `"fh"`, `"anchorY"` half of it) and laid `"cols"` to a row where one strip would pass 16383 px. The camera looks down at `tilt` degrees; a point x east, y north and z up of the ring is drawn at (x, −y·sin tilt − z·cos tilt). Give `muzzleHeight` on the sheet and the def, and measure `muzzleOffset` on the model, not on the picture.
 - Several guns of one kind on one hull are one `tur.<id>` sheet and a `turretMounts` ring for each, not guns painted on the body: a painted gun never turns.
 - A decal's sheet (`dec.<name>`) is drawn like a turret's: one up-facing image, or a strip of `frames` at `fps` for something that moves (a spinning barrel, a blinking light), sized by `fw`/`fh` and drawn about its centre. Static detail belongs in the body's own sheet; a decal is for what the body cannot hold — a part that turns with the turret, a hatch the barrel sweeps over, a light that comes on at night, a barrel that spins while it fires.
 - Faction colour: paint team-coloured parts in pure magenta (highlight #FF66FF, base #FF00FF, shadow #990099) and use magenta nowhere else; the game recolours it per player.
