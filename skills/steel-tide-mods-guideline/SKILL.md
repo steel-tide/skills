@@ -589,6 +589,7 @@ An `upgradeOf` def becomes upgrade-only (never placed directly): the named build
 | `interceptable` | boolean |  |  | point defence may shoot it down |
 | `rack` | integer 2–8 |  |  | rounds held ready and loaded one at a time, `reload` seconds each, where it stands: it fires whenever one is loaded, every round it has `burstDelay` apart, and its reload bar is a segment a round; with a `burst`, each is a pod of that many rounds, loaded as one and fired together from its own muzzles, and at a target only the pods it needs go |
 | `loadsStill` | boolean |  |  | its reload runs only while the unit stands still: driving, turning or rolling to a stop holds the load where it is, and a round already loaded still fires on the move |
+| `melee` | boolean |  |  | it strikes by touch — a blade, a lance, a ram, a bite: `range` is measured to the wall of a building rather than into it, whatever its bearer is up against is within it, and a unit with nothing longer for its target walks right up to it. Set it on every weapon with a `range` under about 1.5 that is not a mine, a bomb or a charge: without it such a unit stops short and never strikes |
 | `interceptRounds` | integer 1–20 |  | 1 | point-defence rounds it takes to shoot one of its rounds down; a hit short of that strikes sparks and the round flies on |
 | `arc` | boolean |  |  | a ballistic arc (artillery) |
 | `turret` | boolean |  | true when the def has a turretSprite | fired from the rotating part |
