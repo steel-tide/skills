@@ -513,7 +513,7 @@ A prop draws with the sheet `d.<id>` in `sprites`, and its variants with `d.<id>
 | `armsAtBase` | number 0–64 | units only |  | a launcher: fabricates its warheads only within this many tiles of one of its own bases of its kind (a naval yard for a hull, an airbase for an aircraft; and, an `underwater` one, only on the surface), and holds the work otherwise (the Kraken's and the Wraith's 4) |
 | `rearmTime` | number 0.1–600 |  | 15 | seconds to fill every gun that carries `ammo` from empty, at a base of its kind |
 | `hatch` | number 0–30 |  |  | a launcher: seconds its doors take to open before the warhead leaves, and to close after; none fires on the spot |
-| `antiWarhead` | boolean |  |  | true: its anti-air may fire on a nuclear warhead without a veteran's rank; false: it never may, at any rank; left out, a unit may from rank 2 |
+| `antiWarhead` | boolean |  |  | true: its anti-air may fire on a nuclear warhead without an elite's rank; false: it never may, at any rank; left out, a unit may at rank 3 |
 | `interceptRange` | number 0–64 |  |  | point defence: reach in tiles |
 | `interceptMag` | integer 1–200 |  |  | point defence: rounds ready |
 | `interceptReload` | number 0.05–600 |  |  | point defence: seconds per round replaced |
@@ -549,7 +549,7 @@ A prop draws with the sheet `d.<id>` in `sprites`, and its variants with `d.<id>
 | `sprite` | string |  | this mod's u.<id> sheet, else the base's art | the body's atlas key: one of this mod's sheets, or a vanilla key to borrow its art |
 | `turretSprite` | string |  | this mod's tur.<id> sheet, else the base's (when its art is kept) | the rotating part's key, if any |
 | `turretMounts` | mount[] |  | one, where the body sheet's `mount` puts it (else the pivot); the base's, when its art is kept | the rings its turret stands on and fires from, up to 8: a hull with several guns names one each (a battleship's A, B and X), every one drawn with the one `turretSprite` and trained on the one target, as far round as its own arc goes (see below) |
-| `muzzleHeight` | number 0–200 | buildings only |  | a gun rendered from a 3D model at headings in the building camera: its muzzles' height over the ring, world px (the sheet's `muzzleHeight`); its rounds then leave where that camera shows the muzzle, north–south distances × sin 45° and the height × cos 45° to the north |
+| `muzzleHeight` | number 0–200 | buildings only |  | a gun rendered from a 3D model at headings in the building camera: its muzzles' height over the ring, world px (the sheet's `muzzleHeight`); its rounds then leave where that camera shows the muzzle: the height × √½ to the north of where it is, or, from a sheet without `plan`, north–south distances × sin `tilt` and the height × cos `tilt` to the north |
 | `decals` | decal[] |  | the base's, when its art is kept | pictures laid on the hull and the turret besides their own sheets (see below), up to 12 |
 | `ability` | sprint \| afterburner \| smoke \| incendiary \| barrage \| countermeasures \| flares \| selfProtection \| damageControl \| emergencyRepair | units only | the base's | its one active ability, a vanilla one by id (`sprint`, `smoke`, `countermeasures`…): the same click, clock and unlock as on the game's own units |
 | `aliases` | string[] |  |  | other names the console's `give` accepts |
@@ -562,7 +562,7 @@ A prop draws with the sheet `d.<id>` in `sprites`, and its variants with `d.<id>
 
 Defaults when `extends` is absent: a unit is `domain: "ground"`, `tier: 1`, `pop: 1`, `speed: 60`, `turnRate: 3.5`, `vision: 8`, `radius: 9`, no `body` (units part on the circle of `radius`), armour by domain (ground and amphibious `medium`, ship `ship`, air `air`), a tread trail on land (`trail: "none"` for a unit on foot, which is then not heard rolling either) and a wake at sea; a building is `fw: 2, fh: 2`, `armor: "structure"`, `power: 0`, `pop: 0`. `buildTime` defaults to cost ÷ 14 seconds.
 Where a unit is built when `producedBy` is absent: its domain's line from its tier up (ground: T1 → factory+factory2+factory3, T2 → factory2+factory3, T3 → factory3; ship: T1 → navyard+navyard2+navyard3, T2 → navyard2+navyard3, T3 → navyard3; air: T1 → airbase+airbase2+airbase3, T2 → airbase2+airbase3, T3 → airbase3; amphibious: T1 → factory+navyard+factory2+navyard2+factory3+navyard3, T2 → factory2+navyard2+factory3+navyard3, T3 → factory3+navyard3).
-An `upgradeOf` def becomes upgrade-only (never placed directly): the named building gains an Upgrade button that turns it into this def, at `upgradeCost` over `upgradeTime`. A building may have only one next level, so `upgradeOf` can name a vanilla building at the end of its line (`power3`, `factory3`, `extractor3`, `gatling`, `cannonturret2`, `samsite`, `interceptor2`, `radar`, `repairtower`, `reactor`, `nukesilo`) or one of this mod's.
+An `upgradeOf` def becomes upgrade-only (never placed directly): the named building gains an Upgrade button that turns it into this def, at `upgradeCost` over `upgradeTime`. A building may have only one next level, so `upgradeOf` can name a vanilla building at the end of its line (`power3`, `factory3`, `extractor3`, `gatling`, `cannonturret2`, `flameturret2`, `samsite`, `interceptor2`, `radar`, `repairtower`, `reactor`, `nukesilo`) or one of this mod's.
 
 ### A weapon (`defs[].weapons[]`)
 
@@ -681,6 +681,7 @@ An aircraft's rotors and propellers are data, as its turret rings are: up to 8, 
 | `rotated` | boolean |  |  | one up-facing image; the game bakes the 24 headings (hulls, turrets) |
 | `headings` | boolean |  |  | a building's gun (`tur.`) rendered from a 3D model: its `frames` are the gun at that many headings in the building camera, frame i turned i/frames of a turn clockwise from north, its ring at the frame's centre; drawn as it is, never turned (see Art) |
 | `tilt` | number 0–90 |  | 45 | with `headings`: the camera's pitch the gun was rendered at, degrees |
+| `plan` | boolean |  |  | with `headings`: the render is stretched up the screen by 1 / sin `tilt`, so that a square on the ground shows square, as the game's own buildings are (`tilt` 54.74) |
 | `muzzleHeight` | number 0–200 |  | 0 | with `headings`: the muzzles' height over the ring, world px; the def says the same in its own `muzzleHeight` |
 | `pivotX` | number 0–1 |  | 0.5 | rotation pivot, as a fraction of the frame |
 | `pivotY` | number 0–1 |  | 0.5 | rotation pivot, as a fraction of the frame |
@@ -741,7 +742,7 @@ Supply a nonempty queue to replace the home-menu reel. It repeats in listed orde
 | `tracks` | track[] |  |  | up to 32 custom recordings (64 with large capacity), each with an id and file |
 | `menu` | track id[] |  |  | ordered repeating queue for menus; also used for setup unless setup is supplied. Omitted keeps the previous queue; [] is silence |
 | `setup` | track id[] |  |  | optional separate queue for match setup |
-| `battle` | track id[] |  |  | ordered repeating queue during battle. Omitted keeps the previous queue; [] is silence. Built-in IDs: menu, setup, cold-front, victory, defeat, action-stations, weapons-hold, contact-front, danger-close, steel-rain, hold-the-line, breach, final-count, last-reserve, stand-down |
+| `battle` | track id[] |  |  | ordered repeating queue during battle. Omitted keeps the previous queue; [] is silence. Built-in IDs: menu, setup, cold-front, victory, defeat, credits, action-stations, weapons-hold, contact-front, danger-close, steel-rain, hold-the-line, breach, final-count, last-reserve, stand-down |
 
 | field | type | required | default | meaning |
 | --- | --- | --- | --- | --- |
@@ -750,7 +751,7 @@ Supply a nonempty queue to replace the home-menu reel. It repeats in listed orde
 
 Each supplied queue replaces that slot, plays in listed order and repeats, keeping the normal gaps, music volume and pause behavior. Keep built-in IDs to mix original tracks with your own; use only your own IDs for a complete replacement. Omitted queues keep the previous selection; an empty queue silences the slot. The last active pack supplying a slot wins. Disabling it restores the preceding pack or the original shuffle. A music-only pack uses `defs: []`. Victory and defeat remain unchanged. Tracks travel with the other mod assets, within the existing total asset limit.
 
-Built-in music IDs by original slot: menu: menu; setup: setup, cold-front; victory: victory; defeat: defeat; battle: action-stations, weapons-hold, contact-front, danger-close, steel-rain, hold-the-line, breach, final-count, last-reserve, stand-down. Any of these IDs may appear in a custom queue; an unshipped file is skipped.
+Built-in music IDs by original slot: menu: menu; setup: setup, cold-front; victory: victory; defeat: defeat; credits: credits; battle: action-stations, weapons-hold, contact-front, danger-close, steel-rain, hold-the-line, breach, final-count, last-reserve, stand-down. Any of these IDs may appear in a custom queue; an unshipped file is skipped.
 
 ### A sound (`sounds[]`)
 
@@ -1043,7 +1044,7 @@ A unit may carry planes of the mod's own — a carrier's drones, a destroyer's o
       "Light Carrier",
       "轻型航母"
     ],
-    "extends": "destroyer",
+    "extends": "frigate",
     "weapons": [],
     "wing": {
       "unit": "mymod-drone",
@@ -1145,7 +1146,7 @@ node --input-type=module -e "import { parseListing } from './steel-tide-mod.mjs'
 - Hulls, turrets and everything that turns: draw ONE image facing UP and set `"rotated": true`; the game bakes the 24 headings. `fw`/`fh` are the in-game size of that up-facing image in world px (a tank hull is about 24×24; the image itself may be any resolution, 2–4× is best). `pivotX`/`pivotY` put the pivot on the turret ring (default centre).
 - Buildings: one strip of frames, not rotated, drawn with a slight top-down southern tilt. The footprint is the bottom `fw×32` by `fh×32` px of the frame; anything above overhangs the terrain behind (towers, masts). Width, height and anchor are sized from the def's footprint automatically.
 - A building with a gun that turns is two sheets like a hull and turret: the body with an empty ring and `"mount": [fx, fy]` saying where the ring sits as fractions of the frame, and a `tur.<id>` sheet for the gun; its weapons carry `"turret": true`.
-- A building's gun may instead be a 3D model's renders, tilted as the building is: a `tur.<id>` sheet with `"headings": true`, its `frames` (96 is what the game's own have) the gun turned clockwise from north, a frame each, all in square cells with the ring at the centre (`"fw"` = `"fh"`, `"anchorY"` half of it) and laid `"cols"` to a row where one strip would pass 16383 px. The camera looks down at `tilt` degrees; a point x east, y north and z up of the ring is drawn at (x, −y·sin tilt − z·cos tilt). Give `muzzleHeight` on the sheet and the def, and measure `muzzleOffset` on the model, not on the picture.
+- A building's gun may instead be a 3D model's renders, tilted as the building is: a `tur.<id>` sheet with `"headings": true`, its `frames` (96 is what the game's own have) the gun turned clockwise from north, a frame each, all in square cells with the ring at the centre (`"fw"` = `"fh"`, `"anchorY"` half of it) and laid `"cols"` to a row where one strip would pass 16383 px. The game's own buildings are seen from 54.74° down (`"tilt": 54.74`), orthographic, the picture then stretched up by 1 / sin tilt (`"plan": true`), so that the ground is a true plan: a tile is square, a round pad round, and a point x east, y north and z up of the ring is drawn at (x, −y − z·0.707). Render a body the same way and its base fills its footprint exactly. Without `plan` the picture is the plain render, and the point is drawn at (x, −y·sin tilt − z·cos tilt). Give `muzzleHeight` on the sheet and the def, and measure `muzzleOffset` on the model, not on the picture.
 - Several guns of one kind on one hull are one `tur.<id>` sheet and a `turretMounts` ring for each, not guns painted on the body: a painted gun never turns.
 - A decal's sheet (`dec.<name>`) is drawn like a turret's: one up-facing image, or a strip of `frames` at `fps` for something that moves (a spinning barrel, a blinking light), sized by `fw`/`fh` and drawn about its centre. Static detail belongs in the body's own sheet; a decal is for what the body cannot hold — a part that turns with the turret, a hatch the barrel sweeps over, a light that comes on at night, a barrel that spins while it fires.
 - Faction colour: paint team-coloured parts in pure magenta (highlight #FF66FF, base #FF00FF, shadow #990099) and use magenta nowhere else; the game recolours it per player.
@@ -1154,10 +1155,10 @@ node --input-type=module -e "import { parseListing } from './steel-tide-mod.mjs'
 ## The vanilla roster (ids you may `extends`, name in `producedBy`/`builtBy`/`requires`/`upgradeOf`, or borrow art from)
 
 - ground units: engineer (T1, 150), buggy (T1, 60), ltank (T1, 120), mbt (T2, 280), htank (T3, 900), td (T2, 320), flak (T1, 170), sam (T2, 400), arty (T2, 420), mlrs (T3, 760), radarcar (T3, 480), salamander (T3, 800), bulwark (T3, 700), sentinel (T3, 600), drake (T2, 400), hercules (T2, 350), scorpion (T3, 1100)
-- ships: gunboat (T1, 130), mboat (T1, 280), frigate (T2, 700), destroyer (T2, 700), sub (T2, 480), btlship (T3, 1700), carrier (T3, 2200), seatrans (T1, 220), engboat (T1, 200), replship (T2, 600), intelship (T2, 500), kraken (T3, 1000), moray (T3, 700)
+- ships: gunboat (T1, 130), mboat (T1, 280), frigate (T2, 700), sub (T2, 480), btlship (T3, 1700), carrier (T3, 2200), seatrans (T1, 220), engboat (T1, 200), replship (T2, 600), intelship (T2, 500), kraken (T3, 1000), moray (T3, 700)
 - amphibious units: gator (T2, 200)
 - aircraft: hornet (T2, 120), drone (T1, 70), fighter (T2, 380), heli (T2, 380), jet (T2, 450), mjet (T2, 520), bomber (T2, 1000), theli (T1, 280), c47 (T2, 650), gunship (T3, 1800), wraith (T3, 1400), cormorant (T2, 700), airforceone (T3, 3000)
-- buildings: hq (T1, 2500), hq2 (T2, 17500, upgrade level), extractor (T1, 120), extractor2 (T2, 310, upgrade level), extractor3 (T3, 810, upgrade level), platform (T1, 120), platform2 (T2, 310, upgrade level), platform3 (T3, 810, upgrade level), power (T1, 140), power2 (T2, 400, upgrade level), power3 (T3, 1100, upgrade level), factory (T1, 320), factory2 (T2, 740, upgrade level), factory3 (T3, 1640, upgrade level), airbase (T1, 380), airbase2 (T2, 830, upgrade level), airbase3 (T3, 1780, upgrade level), navyard (T1, 350), navyard2 (T2, 800, upgrade level), navyard3 (T3, 1750, upgrade level), mgturret (T1, 130), gatling (T2, 330, upgrade level), cannonturret (T1, 320), cannonturret2 (T2, 660, upgrade level), flameturret (T1, 450), aaturret (T1, 400), samsite (T2, 1000, upgrade level), interceptor (T2, 450), interceptor2 (T3, 1100, upgrade level), sandbag (T1, 40), landmine (T1, 60), watermine (T1, 60), repairtower (T1, 360), radar (T2, 400), warlab (T1, 500), veil (T2, 600), reactor (T3, 1400), nukesilo (T3, 1800)
+- buildings: hq (T1, 2500), hq2 (T2, 17500, upgrade level), extractor (T1, 120), extractor2 (T2, 310, upgrade level), extractor3 (T3, 810, upgrade level), platform (T1, 120), platform2 (T2, 310, upgrade level), platform3 (T3, 810, upgrade level), power (T1, 140), power2 (T2, 400, upgrade level), power3 (T3, 1100, upgrade level), factory (T1, 320), factory2 (T2, 740, upgrade level), factory3 (T3, 1640, upgrade level), airbase (T1, 380), airbase2 (T2, 830, upgrade level), airbase3 (T3, 1780, upgrade level), navyard (T1, 350), navyard2 (T2, 800, upgrade level), navyard3 (T3, 1750, upgrade level), mgturret (T1, 130), gatling (T2, 330, upgrade level), cannonturret (T1, 320), cannonturret2 (T2, 660, upgrade level), flameturret (T1, 450), flameturret2 (T2, 850, upgrade level), aaturret (T1, 400), samsite (T2, 1000, upgrade level), interceptor (T2, 450), interceptor2 (T3, 1100, upgrade level), sandbag (T1, 40), landmine (T1, 60), watermine (T1, 60), repairtower (T1, 360), radar (T2, 400), warlab (T1, 500), veil (T2, 600), reactor (T3, 1400), nukesilo (T3, 1800)
 
 ## Test
 
