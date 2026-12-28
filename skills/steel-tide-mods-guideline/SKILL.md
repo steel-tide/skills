@@ -255,7 +255,7 @@ Unknown ordinary fields produce a warning. Each extension package defines and va
 | `terrains` | terrain[] |  |  | up to 32 map-selected terrain variants; preserve their base terrain’s gameplay |
 | `decor` | prop[] |  |  | up to 64 props a map may stand on its ground beside the game's poles, tents and palms (see below) |
 | `sprites` | sheet[] |  |  | the sheets the defs draw with (see below) |
-| `music` | { tracks, menu, setup, battle } |  |  | custom BGM tracks and ordered menu, setup and battle queues (see below) |
+| `music` | { tracks, menu, setup, battle, scenes } |  |  | custom BGM tracks and ordered menu, setup and battle queues (see below) |
 | `menuBackground` | { cuts, queue } |  |  | ordered home-menu cut queue, mixing original scenes and this pack’s maps (see below) |
 | `sounds` | sound[] |  |  | the recordings the weapons fire with (see below) |
 | `screenshots` | path[] |  |  | pictures of the mod in play, relative to mod.json (`screenshots/1.png`): 4:3, at least 640 px wide, under 2 MB each, up to 8. The registry asks for at least one and shows them on the mod's page |
@@ -757,11 +757,27 @@ Supply a nonempty queue to replace the home-menu reel. It repeats in listed orde
 | `menu` | track id[] |  |  | ordered repeating queue for menus; also used for setup unless setup is supplied. Omitted keeps the previous queue; [] is silence |
 | `setup` | track id[] |  |  | optional separate queue for match setup |
 | `battle` | track id[] |  |  | ordered repeating queue during battle. Omitted keeps the previous queue; [] is silence. Built-in IDs: menu, setup, cold-front, victory, defeat, credits, action-stations, weapons-hold, contact-front, danger-close, steel-rain, hold-the-line, breach, final-count, last-reserve, stand-down |
+| `scenes` | { scene: track id[] } |  |  | the music of a battle by what the field is doing, a list of track ids a scene (see below). It takes the place of `battle`, which a game from before scenes plays instead: give both |
 
 | field | type | required | default | meaning |
 | --- | --- | --- | --- | --- |
 | `id` | id | yes |  | unique track id: <mod id>-<name>; cannot replace a built-in ID |
 | `file` | string | yes |  | MP3, Ogg or WAV path relative to mod.json |
+
+`music.scenes`: the battle by what the field is doing, as the game's own soundtrack plays it.
+
+| field | type | required | default | meaning |
+| --- | --- | --- | --- | --- |
+| `peace` | track id[] |  |  | no enemy met yet, or none for six minutes: the base being built. The game’s own is silence |
+| `skirmish` | track id[] |  |  | contact: an enemy unit in sight, a hit taken, fire exchanged. It holds until the quiet lasts |
+| `battle` | track id[] |  |  | heavy fighting across a front |
+| `siege` | track id[] |  |  | the player’s own headquarters under fire |
+| `storm` | track id[] |  |  | the player’s side hitting an enemy headquarters |
+| `ahead` | track id[] |  |  | the last minutes before a time limit or a side’s tickets decide the match, for the side leading |
+| `behind` | track id[] |  |  | the same minutes, for the side trailing |
+| `aftermath` | track id[] |  |  | one track, played once when a battle or worse has died down to peace |
+
+With `scenes` the music follows the fighting as the player's side sees it. A higher scene's track crosses in over three seconds; when the fighting drops, the track playing ends or fades and the lower scene rests before its next. The tracks of a scene play shuffled. A scene left out borrows its nearest neighbour's tracks (`siege` from `storm`, then `battle`, then `skirmish`), so `skirmish` and `battle` alone are a working set; `peace` left out is silence. `scenes` replaces the whole battle slot, and no built-in track plays in it unless it is listed. Record the tracks from `battle` up at full weight from their first bar and with no fade at the end, since they come in mid-fight and run into each other, keep a skirmish track one steady weight below them, and master all of them to one loudness (the game's are at −14 LUFS). Also list the tracks under `battle`: that is what a game from before scenes plays, in order.
 
 Each supplied queue replaces that slot, plays in listed order and repeats, keeping the normal gaps, music volume and pause behavior. Keep built-in IDs to mix original tracks with your own; use only your own IDs for a complete replacement. Omitted queues keep the previous selection; an empty queue silences the slot. The last active pack supplying a slot wins. Disabling it restores the preceding pack or the original shuffle. A music-only pack uses `defs: []`. Victory and defeat remain unchanged. Tracks travel with the other mod assets, within the existing total asset limit.
 

@@ -45,7 +45,7 @@ A map is the game's own map file, the same JSON the map editor saves as `.steel-
 | `spawns` | where each seat opens, tile x,y, one per seat at least (at most 8) |
 | `deposits` | metal deposits, tile x,y |
 
-Tile kinds: 0 deep water, 1 water, 2 sand, 3 grass, 4 forest, 5 mountain (impassable but to aircraft), 6 road, 7 mud, 8 marsh, 9 snow, 10 rubble, 11 lava, 12 cliff facing north, 13 cliff facing east, 14 cliff facing south, 15 cliff facing west, 16 city block, 17 shallows (wadeable, a ship runs aground), 18 ice.
+Tile kinds: 0 deep water, 1 water, 2 sand, 3 grass, 4 forest, 5 mountain (impassable but to aircraft), 6 road, 7 mud, 8 marsh, 9 snow, 10 rubble, 11 lava, 12 cliff facing north, 13 cliff facing east, 14 cliff facing south, 15 cliff facing west, 16 city block, 17 shallows (wadeable, a ship runs aground), 18 ice, 20 void (open sky, crossed by aircraft alone).
 
 A grid of all grass, 64×64, in JavaScript:
 
@@ -145,7 +145,7 @@ A query picks living units and buildings; every field given must hold. `instance
 | `cinematic` | `id`, `seconds`, `actions`, `skippable`? | a scripted passage: bars over the picture, the interface away and the player's input held for `seconds` while `actions` run; skipping runs the rest of it unseen, so the field ends where it would have |
 | `music` | `scene`?, `track`?, `seconds`?, `silence`?, `release`? | the soundtrack: holds a scene, plays a game music file by name, holds silence, or hands control back to the field |
 | `transfer` | `query`, `owner` | every match passes to that seat where it stands, as damaged as it is (each becomes a new entity: instance names and groups follow it) |
-| `terrain` | `region`, `to`: terrain, `from`?: terrain[] | the region's tiles (those of `from`, or all) become `to`, one of "deepWater", "water", "sand", "grass", "forest", "mountain", "road", "mud", "marsh", "snow", "rubble", "lava", "cliffNorth", "cliffEast", "cliffSouth", "cliffWest", "city", "shallows", "ice", "bridge" |
+| `terrain` | `region`, `to`: terrain, `from`?: terrain[] | the region's tiles (those of `from`, or all) become `to`, one of "deepWater", "water", "sand", "grass", "forest", "mountain", "road", "mud", "marsh", "snow", "rubble", "lava", "cliffNorth", "cliffEast", "cliffSouth", "cliffWest", "city", "shallows", "ice", "bridge", "void" |
 | `campaign` | `variable`, `value`: Expr | sets a variable to carry through the campaign (list it in `carryVariables`) |
 
 ### Expressions
@@ -203,7 +203,6 @@ A `defId` is one of the game's own below, or a def of a unit pack in `mods`. A w
 | `cannonturret2` | building | Bastion Cannon |
 | `carrier` | unit | Aircraft Carrier |
 | `cormorant` | unit | Cormorant ASW Helicopter |
-| `destroyer` | unit | Orca Destroyer |
 | `drake` | unit | Drake Flame Tank |
 | `drone` | unit | Scout Drone |
 | `engboat` | unit | Engineer Boat |
@@ -217,6 +216,7 @@ A `defId` is one of the game's own below, or a def of a unit pack in `mods`. A w
 | `fighter` | unit | Falcon Fighter |
 | `flak` | unit | Humvee AA Vehicle |
 | `flameturret` | building | Flame Thrower |
+| `flameturret2` | building | Advanced Flame Thrower |
 | `frigate` | unit | Aegis Frigate |
 | `gatling` | building | Gatling Turret |
 | `gator` | unit | Gator Amphibious Combat Vehicle |
@@ -245,6 +245,7 @@ A `defId` is one of the game's own below, or a def of a unit pack in `mods`. A w
 | `navyard2` | building | Advanced Naval Yard |
 | `navyard3` | building | Deepwater Yard |
 | `nukesilo` | building | Nuclear Silo |
+| `offshorehq` | building | Offshore HQ |
 | `platform` | building | Offshore Rig |
 | `platform2` | building | Advanced Offshore Rig |
 | `platform3` | building | Deepwater Rig |
@@ -267,6 +268,7 @@ A `defId` is one of the game's own below, or a def of a unit pack in `mods`. A w
 | `td` | unit | Viper Tank Destroyer |
 | `theli` | unit | Pelican Transport Helicopter |
 | `veil` | building | Veil EW Station |
+| `veil2` | building | Advanced Veil EW Station |
 | `warlab` | building | War Lab |
 | `watermine` | building | Water Mine |
 | `wraith` | unit | Wraith Stealth Bomber |
