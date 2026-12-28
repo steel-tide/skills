@@ -45,7 +45,7 @@ A map is the game's own map file, the same JSON the map editor saves as `.steel-
 | `spawns` | where each seat opens, tile x,y, one per seat at least (at most 8) |
 | `deposits` | metal deposits, tile x,y |
 
-Tile kinds: 0 deep water, 1 water, 2 sand, 3 grass, 4 forest, 5 mountain (impassable but to aircraft), 6 road, 7 mud, 8 marsh, 9 snow, 10 rubble, 11 lava, 12 cliff facing north, 13 cliff facing east, 14 cliff facing south, 15 cliff facing west, 16 city block, 17 shallows (wadeable, a ship runs aground), 18 ice, 20 void (open sky, crossed by aircraft alone).
+Tile kinds: 0 deep water, 1 water, 2 sand, 3 grass, 4 forest, 5 mountain (impassable but to aircraft), 6 road, 7 mud, 8 marsh, 9 snow, 10 rubble, 11 lava, 12 cliff facing north, 13 cliff facing east, 14 cliff facing south, 15 cliff facing west, 16 city block, 17 shallows (wadeable; small boats cross it, a larger ship runs aground), 18 ice, 20 void (open sky, crossed by aircraft alone).
 
 A grid of all grass, 64×64, in JavaScript:
 
