@@ -285,7 +285,7 @@ A def's module actions appear on its card; an action that names a `target` (`gro
 | `id` | id | yes |  | unique faction id, prefixed with the mod id and a dash |
 | `name` | text | yes |  | the faction name in game setup |
 | `headquarters` | id | yes |  | this mod’s land headquarters definition |
-| `builder` | id | yes |  | this mod’s ground or amphibious builder; the HQ must produce it and it must rebuild the HQ |
+| `builder` | id | yes |  | this mod’s builder, on the ground, amphibious or an aircraft that hovers; the HQ must produce it and it must rebuild the HQ |
 | `roster` | id[] |  |  | permitted definitions, including prerequisites and upgrades; defaults to all definitions in this mod |
 
 A faction is selected per seat. It changes the headquarters, starting builders and allowed build/production roster; teams and victory rules still belong to the match. The chooser is hidden with only Steel Tide available. The HQ must produce its builder, and that builder must rebuild its HQ. Both must belong to this mod. A starting HQ has no prerequisites; its builder may require only that HQ. Roster building prerequisites must also be in the roster. Format 1 mods continue to work unchanged.
@@ -302,8 +302,15 @@ A faction is selected per seat. It changes the headquarters, starting builders a
 | `time` | number 0–3600 |  | 30 | seconds at full power |
 | `requires` | id[] |  |  | buildings that must stand, or nodes researched first (this mod’s or the game’s); it may be queued behind nodes on order |
 | `factions` | id[] |  |  | this mod’s factions that may research it; absent is any seat that can raise its lab |
+| `branch` | string |  |  | the column it stands in, a word of the mod’s own: a seat climbs one column of a lab’s tree |
+| `pick` | boolean |  | false | the head of its `branch`: researching it chooses the column and closes the others for the match |
+| `fork` | string |  |  | a choice it stands in, named with the mod id and a dash first: the first node of a fork researched or on order closes the rest |
+| `after` | string[] |  |  | what it hangs under: nodes of the same lab, or forks (any node of it), any one of which opens it |
+| `final` | boolean |  | false | one of the tree’s last nodes, drawn where the columns join |
+| `buff` | { stat, mul, … } |  |  | what it multiplies for the faction, for good (see below) |
+| `icon` | string |  |  | what its tile shows: the picture of a building or unit, by id, or a glyph: research, doctrineLightning, doctrineHammer, doctrineAnvil, rapidDeployment, quickTurnaround, demolitionCharges, clusterMunitions, autoloaders, bunkerBusters, fortifiedPositions, veteranCrews, overload, deepDrilling, gridTuning, fieldEngineering, nuclearProgram, droneJammers, counterBattery, topAttack, passiveRadar, abSprint, abAfterburner, abSmoke, abIncendiary, abBarrage, abCountermeasures, abFlares, abDamageControl, abRepair; absent is the first unit it unlocks |
 
-A mod may bring a tech tree of its own beside the game's. Each node is researched at one of the mod's buildings (`lab`), which gets a research queue like the War Lab's: its card offers the nodes it researches to the factions they name, each once the nodes in its `requires` are researched or already on order, and works the head of the queue at the grid's pace, billed as it goes. What is researched is kept for the match, whatever becomes of the building. A def or a rule's button is unlocked by naming the node in its own `requires`, beside any building it needs. A node carries no doctrine and no buff, and the War Lab never offers one; with the tech tree switched off for the match, a mod's nodes stay shut like the game's. A node id is prefixed with the mod id and never equals a def id. A faction whose roster needs a node must be one the node names, with the node's lab in its roster. The computer raises the lab when its roster needs one and climbs each lab's nodes in the order they are listed.
+A mod may bring a tech tree of its own beside the game's. Each node is researched at one of the mod's buildings (`lab`), which gets a research queue like the War Lab's: its card offers the nodes it researches to the factions they name, each once the nodes in its `requires` are researched or already on order, and works the head of the queue at the grid's pace, billed as it goes. What is researched is kept for the match, whatever becomes of the building. A def or a rule's button is unlocked by naming the node in its own `requires`, beside any building it needs. The War Lab never offers one; with the tech tree switched off for the match, a mod's nodes stay shut like the game's. A node id is prefixed with the mod id and never equals a def id. A faction whose roster needs a node must be one the node names, with the node's lab in its roster. The computer raises the lab when its roster needs one and climbs each lab's nodes in the order they are listed, taking a side of each choice by the match's seed.
 
 ```json
 {
@@ -361,25 +368,102 @@ A mod may bring a tech tree of its own beside the game's. Each node is researche
 }
 ```
 
+#### Branches and choices (`tech[].branch`, `pick`, `fork`, `after`)
+
+A tree may be shaped as the game's own. A node with a `branch` and `pick: true` heads a column: researching it, or putting it on order, chooses the column for the match and closes the others of its lab. The nodes that share a `fork` are one choice: the first taken closes the rest. `after` says what a node hangs under, any one of the names in it opening it — a node, or a fork, which any node of it answers for — while every name in `requires` must be met. `final: true` puts a node where the columns join. A lab whose nodes include a `pick` is drawn in columns on the Tech plate, in the order the picks are listed: each column its pick and then a row a fork, the forks of no column in a row under them, and beside those the nodes of neither. The columns wear the game's three doctrine colours in turn.
+
+#### What a node multiplies (`tech[].buff`)
+
+| field | type | required | default | meaning |
+| --- | --- | --- | --- | --- |
+| `stat` | mine \| plant \| build \| speed \| dmg \| taken \| siege \| splash \| rate \| heat \| produce \| rearm | yes |  | `mine` an extractor’s metal, `plant` a plant’s output, `build` raising and mending, `speed` a cruise, `dmg` a round’s damage, `taken` the damage a thing takes, `siege` damage to enemy buildings, `splash` a blast’s radius, `rate` a gun’s rate of fire, `heat` how long barrels fire before they overheat, `produce` a line’s work, `rearm` an aircraft taking on rounds |
+| `mul` | number 0.1–10 | yes |  | the multiplier: 1.15 is 15% more, and for `taken` 0.85 is 15% less |
+| `cls` | (mg \| autocannon \| cannon \| at \| he \| rocket \| navgun \| ashm \| torpedo \| aa)[] |  |  | `dmg`, `siege`, `splash`: the weapon classes it reaches; absent is every one |
+| `kind` | unit \| building |  |  | `taken`, `speed`: units or buildings alone; absent is both |
+| `units` | id[] |  |  | `siege`, `rate`: the units and buildings it reaches, by id; absent is every one |
+| `defence` | boolean |  | false | `taken`: armed buildings alone, a headquarters excepted |
+
+A buff holds for the faction for the match and multiplies with every other of its `stat`. A node may carry a buff, unlock what names it, or both.
+
+```json
+{
+  "tech": [
+    {
+      "id": "mymod-raid",
+      "name": "Raiders",
+      "lab": "mymod-institute",
+      "cost": 200,
+      "time": 20,
+      "branch": "raid",
+      "pick": true,
+      "icon": "doctrineLightning",
+      "buff": {
+        "stat": "speed",
+        "mul": 1.1,
+        "kind": "unit"
+      }
+    },
+    {
+      "id": "mymod-siege",
+      "name": "Siege",
+      "lab": "mymod-institute",
+      "cost": 200,
+      "time": 20,
+      "branch": "siege",
+      "pick": true,
+      "icon": "doctrineHammer"
+    },
+    {
+      "id": "mymod-long-guns",
+      "name": "Long Guns",
+      "lab": "mymod-institute",
+      "cost": 500,
+      "time": 40,
+      "branch": "siege",
+      "fork": "mymod-siege-1",
+      "after": [
+        "mymod-siege"
+      ]
+    },
+    {
+      "id": "mymod-breachers",
+      "name": "Breachers",
+      "lab": "mymod-institute",
+      "cost": 500,
+      "time": 40,
+      "branch": "siege",
+      "fork": "mymod-siege-1",
+      "after": [
+        "mymod-siege"
+      ],
+      "buff": {
+        "stat": "siege",
+        "mul": 1.25
+      }
+    }
+  ]
+}
+```
+
 ### A terrain variant (`terrains[]`)
 
 | field | type | required | default | meaning |
 | --- | --- | --- | --- | --- |
 | `id` | id | yes |  | unique terrain variant id, prefixed with the mod id and a dash |
 | `name` | text | yes |  | the terrain style name in the editor |
-| `base` | grass \| sand \| road \| mud \| marsh \| snow \| rubble \| ice \| city | yes |  | the existing terrain whose movement, construction and combat behavior stays unchanged |
+| `base` | grass \| sand \| road \| mud \| marsh \| snow \| rubble \| ice \| city \| void | yes |  | the existing terrain whose movement, construction and combat behavior stays unchanged |
 | `texture` | string |  |  | flat terrain material: a ter.<mod id>-<name> sheet in this pack; left out, the ground is the game's own; city uses its city materials instead |
 | `photo` | boolean |  | false | the texture is a photograph of the ground from straight above, `fw` world px across: the game lays it as it lays its own, at twice the world's px, with soft edges the ground beside it grows over (see below) |
 | `marks` | boolean |  | true | only with base road: false is a road with no lane lines, no crossings and no kerbs beside a town, as a cart track is |
 | `city` | { roof, wall, window, lamp, roofTexture, wallTexture, groundTexture, signTexture, accent, accent2, architecture, kit, pavement } |  |  | materials, lights and optional visual architecture; only with base city |
 | `color` | string |  |  | its paint on the minimap, the map cards and the catalogue thumbnails, #RRGGBB; absent is the base terrain’s colour |
-| `nature` | { wildlife, cover } |  |  | what lives on it: the base’s scrub and creatures unless said otherwise (see below) |
+| `nature` | { wildlife, wind, cover } |  |  | what lives on it: the base’s scrub and creatures unless said otherwise (see below) |
 
 Terrain variants add map-selected appearances without changing terrain numbers, movement, construction, cover or city destruction. Enabling a mod alone never repaints a vanilla map. A map opts in with `"terrainVariants": { "city": "my-mod-city" }`; the editor preserves these bindings in saves and exports. A map whose variant is missing or switched off shows its ordinary base terrain. A terrain-only pack uses `"defs": []`.
 
 Terrain materials are single-frame, square sheets named `ter.<mod id>-<name>`, declared in `sprites` with equal whole `fw` and `fh` (4–512; 128 recommended). `teams`, `stripBg`, `rotated`, `fitFootprint` and `freezeStatic` are false; their false defaults preserve the image. Anchors, mounts, animation states/regions and pivots are not supported. Keep flat materials opaque and seamless, without painted buildings, text, cast shadows or transparent cutouts. `city.signTexture` may instead contain sign artwork. A variant can reference only terrain sheets in its own pack. A variant may name a `color` (#RRGGBB): its paint on the minimap, the map cards and the catalogue's thumbnails wherever a map binds it, so a plain riding the sand base need not read as sand there; absent, the base terrain's colour is used.
 
-A flat variant without a `texture` is the game's own ground under the variant's name, its `color`, `nature` or `marks` alone changed: the way to a meadow with less scrub, or a road with no lines. A `texture` with `photo: true` is laid as the game lays its own photographs of grass and earth: at two px to a world px, so draw it at 1024 px with `fw` and `fh` 512; its edges wander off the grid and the ground beside it grows over them; the grass, the roads and the snow beside it keep the game's look. Without `photo` a texture is laid at one px to a world px. Draw a photograph from straight above in even light with the sun in the west, one material from edge to edge, 0.31 m to a world px; an even mean over the whole of it hides the repeat. On `road` with `marks: false` it is a dirt track: ragged at its edges, worn in two ruts where the wheels run, with grass down the middle.
+A flat variant without a `texture` is the game's own ground under the variant's name, its `color`, `nature` or `marks` alone changed: the way to a meadow with less scrub, or a road with no lines. The base `void` is the open sky off the edge of the land, which only aircraft cross: its variant takes no texture, and its `color` replaces the game's sky and cloud; a building with `overVoid: true` may stand on it, a headquarters included. A `texture` with `photo: true` is laid as the game lays its own photographs of grass and earth: at two px to a world px, so draw it at 1024 px with `fw` and `fh` 512; its edges wander off the grid and the ground beside it grows over them; the grass, the roads and the snow beside it keep the game's look. Without `photo` a texture is laid at one px to a world px. Draw a photograph from straight above in even light with the sun in the west, one material from edge to edge, 0.31 m to a world px; an even mean over the whole of it hides the repeat. On `road` with `marks: false` it is a dirt track: ragged at its edges, worn in two ruts where the wheels run, with grass down the middle.
 
 #### City appearance (`terrains[].city`)
 
@@ -436,9 +520,10 @@ A `kit` replaces the game's buildings on every map that binds the variant: the l
 | field | type | required | default | meaning |
 | --- | --- | --- | --- | --- |
 | `wildlife` | boolean |  | true | the game’s creatures keep to this ground: the eagle soars over it and the fireflies rise from it at night; false is a dead world, and neither comes near |
+| `wind` | number 0–1 |  | 1 | how much of the base’s wind is heard over it, as a share: 0 is a world with no air, silent |
 | `cover` | number 0–1 |  | 1 | how much of the base’s scrub stands on it, as a share: 0 is bare ground, 1 the base’s own bushes and tufts |
 
-What stands and lives on the variant's tiles besides its material, on every map that binds it: the base's scrub (grass's thickets, sand's tufts, snow's shrubs) scaled by `cover`, and the game's creatures — the eagle over the land, the fireflies over grass and marsh after dark — kept off it with `wildlife: false`. Decoration only: nothing in the sim reads it. A variant without `nature` keeps the base's.
+What stands and lives on the variant's tiles besides its material, on every map that binds it: the base's scrub (grass's thickets, sand's tufts, snow's shrubs) scaled by `cover`, and the game's creatures — the eagle over the land, the fireflies over grass and marsh after dark — kept off it with `wildlife: false`. `wind` is how much of the base's wind is heard over it, none of it at 0. Decoration only: nothing in the sim reads it. A variant without `nature` keeps the base's.
 
 `signTexture` is a 4×4 atlas of 16 square signs in row-major order; a building’s deterministic seed selects one cell. Use equal `fw`/`fh` divisible by 4 (128 recommended), with dark unlit backing and bright lettering or symbols. Pixels whose strongest RGB channel exceeds 120 emit their own color at night. The image is one frame, not a horizontal 16-frame animation strip. Missing sign artwork uses procedural glyphs.
 
@@ -484,7 +569,7 @@ A prop draws with the sheet `d.<id>` in `sprites`, and its variants with `d.<id>
 | `turnRate` | number 0–50 | units only | 3.5 | rad/s |
 | `vision` | number 0–64 |  | 8 | sight, in tiles; rounded to the nearest whole tile when activated |
 | `radius` | number 1–200 |  | 9, or the footprint | collision radius, world px, and the *combat* yardstick: range, splash and hits are measured to it |
-| `body` | { r, len } | units only | the circle of `radius` | the room the hull takes up when units push each other apart, world px: `r` its half-width, `len` its length less the two round ends. A long hull is what a circle cannot say. A ship whose beam (`r` twice) is over a tile (32) needs that many tiles of water abeam, rounded up: it never enters a channel narrower than itself |
+| `body` | { r, len } | units only | the circle of `radius` | the room the hull takes up when units push each other apart, world px: `r` its half-width, `len` its length less the two round ends. A long hull is what a circle cannot say. A ship whose beam (`r` twice) is over a tile (32) needs that many tiles of water abeam, rounded up: it never enters a channel narrower than itself. A ship no longer than two tiles end to end (`len` + `r` twice, 64) is small craft and crosses fords, unless it is a submarine; one without a `body` never does |
 | `weapons` | weapon[] |  | [] | the weapons (see below); an empty list is unarmed |
 | `fw` | integer 1–8 | buildings only | 2 | footprint width, tiles |
 | `fh` | integer 1–8 | buildings only | 2 | footprint height, tiles |
@@ -498,6 +583,7 @@ A prop draws with the sheet `d.<id>` in `sprites`, and its variants with `d.<id>
 | `metalRate` | number 0–1000 |  |  | metal per second: an extractor, or a unit that earns (a supply ship) |
 | `needsDeposit` | boolean | buildings only |  | must stand on a deposit |
 | `offshore` | boolean | buildings only |  | stands in open water on its own legs: every footprint tile sea, no shore needed; with needsDeposit, an ore field at sea, which only a builder on the water (the engineer boat) can reach |
+| `overVoid` | boolean | buildings only |  | needs no ground: it may stand on the open sky (the Void terrain) as well as on land, a headquarters included |
 | `wall` | boolean | buildings only |  | a wall: one tile that joins its neighbours of the same def (its sheet is sixteen frames, one per set of neighbours: north 1, east 2, south 4, west 8), the last thing a gun shoots at, untouched by a pulse, and it falls without a charge |
 | `repairRange` | number 0–64 |  |  | a repair aura, tiles; a unit repairs ground and naval units (a ship only naval units), a building also repairs aircraft and buildings |
 | `repairAirRange` | number 0–64 |  | repairRange | repair reach for aircraft, tiles; does not change which targets the source can repair |
