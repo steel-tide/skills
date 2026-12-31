@@ -249,19 +249,20 @@ Unknown ordinary fields produce a warning. Each extension package defines and va
 | `homepage` | string |  |  | a link: a repository, a thread |
 | `license` | string |  | CC-BY-4.0 | the mod's licence (SPDX id) |
 | `minGame` | string |  |  | the oldest game version it is written for |
-| `defs` | def[] | yes |  | the units, buildings and upgrade levels; may be empty when terrains, props, music queues or menu backgrounds are supplied |
+| `defs` | def[] | yes |  | the units, buildings and upgrade levels; may be empty when terrains, props, music queues, voice lines or menu backgrounds are supplied |
 | `factions` | faction[] |  |  | selectable factions, each with its own headquarters, starting builder and roster (format 2) |
 | `tech` | node[] |  |  | up to 128 research nodes of its own, researched at its own buildings (see below) |
 | `terrains` | terrain[] |  |  | up to 32 map-selected terrain variants; preserve their base terrain’s gameplay |
 | `decor` | prop[] |  |  | up to 64 props a map may stand on its ground beside the game's poles, tents and palms (see below) |
 | `sprites` | sheet[] |  |  | the sheets the defs draw with (see below) |
 | `music` | { tracks, menu, setup, battle, scenes } |  |  | custom BGM tracks and ordered menu, setup and battle queues (see below) |
+| `voice` | { lines, others, radio } |  |  | what Command, the voice that calls out “Enemy sighted”, says while the mod is on: the mod’s own recordings, or nothing (see below) |
 | `menuBackground` | { cuts, queue } |  |  | ordered home-menu cut queue, mixing original scenes and this pack’s maps (see below) |
 | `sounds` | sound[] |  |  | the recordings the weapons fire with (see below) |
 | `screenshots` | path[] |  |  | pictures of the mod in play, relative to mod.json (`screenshots/1.png`): 4:3, at least 640 px wide, under 2 MB each, up to 8. The registry asks for at least one and shows them on the mod's page |
 | `maps` | string |  |  | maps the mod carries, relative to mod.json (`maps/city.steel-tide-map`): files exported from the Scenario Editor, up to 8 (16 with large capacity), each under 512 KB. A map may stand the mod's own units; the setup screens offer it beside the player's own map while the mod is on |
 | `campaigns` | { file, assets }[] |  |  | campaigns the mod carries: up to 4 `{ "file", "assets" }`, each a world file exported from the World Editor (`campaign/war.steel-tide-world`), up to 8 MB, listed on the Campaign screen while the mod is on (see Campaigns) |
-| `files` | { path: dataURL } |  |  | single-file form only: the sheets, sounds, music and maps, embedded as data URLs by path |
+| `files` | { path: dataURL } |  |  | single-file form only: the sheets, sounds, music, voice lines and maps, embedded as data URLs by path |
 
 `name`, `description` and every `desc`/`name` on a def are *text*: a string (used for every language), `["English", "中文", "한국어"]` in that order, or `{ "en": "…", "zh": "…", "ko": "…", "ja": "…", "zh-Hant": "…", "de": "…", "fr": "…", "es": "…" }`, the form for any language past those three: a game from before one was added reads it too. Only English is required; a language left out reads as English, and Traditional Chinese (`zh-Hant`) as the `zh` line.
 
@@ -270,8 +271,9 @@ Omit `capacity` for the ordinary limits, or set `capacity: "large"` in format 4 
 ### Extension packages (format 4)
 
 A format 4 pack may carry executable extension packages of its own (`extensionPackages`): versioned schema, simulation and optional presentation code, verified by SHA-256, that give the pack behaviour the closed rule vocabulary cannot say. Each package defines its own capability ids and the configuration they take; declare the ids the pack needs in `requiredCapabilities` and put each one's data under `extensions[id]` on the def or weapon it belongs to. A pack whose capability is missing or unsupported does not activate. The package's code runs as trusted code on every machine that installs the pack: its source, build, tests and documentation belong to the mod that ships it.
-A package declaring host `api: 3` may be a utility: rules over the whole match rather than behaviour of the pack's own units, and such a pack needs no def at all (`defs: []` with a required capability). Its module composes a definition for each unit or building as the match reads it (`effectiveDef`, which the power grid and the mines read too), wraps the bills the match pays and its production lines (`wrapSpend`, `wrapProduction`), the built-in commander (`wrapAI`), refuses a def to the lines and the builders (`allowBuild`), and keeps state by seat: rows beside the economy (`playerStatus`), actions on the card whatever is selected (`playerActions`) and orders that name no unit (`playerOrder`, a `contentAction` with no ids). Its presentation may extend the interface (`Hud`) as well as the renderer and the input. `mods/coal-power` and `mods/blueprints` in the registry are worked examples.
-A package declaring host `api: 4` may give the match a resource and stand its own buildings on the map. `resources` on the module (`{ id, label, start, cap }`) declares a stock the host keeps for every seat: saved, shown beside the metal, and moved with `host.stocks` (`get`, `add`, `take`). `resourceCost(def, by)` prices a def in declared resources: a unit on a line is billed as it is built and waits when the stock is short, a blueprint is paid as ground is broken, a cancel returns what was paid, and for a line a `metal` key replaces the def's own metal price. `host.spawn(defId, owner, x, y)` stands a finished building or unit of the pack with no builder, a real one that is shot at, hidden by fog and saved; `host.remove(entity)` takes it away; defs named in `flatDefs` are buildings units drive over; `onRemoved(entity)` tells the module when one is gone. `mods/automation` in the registry is the worked example.
+A package declaring host `api: 3` may be a utility: rules over the whole match rather than behaviour of the pack's own units, and such a pack needs no def at all (`defs: []` with a required capability). Its module composes a definition for each unit or building as the match reads it (`effectiveDef`, which the power grid and the mines read too), wraps the bills the match pays and its production lines (`wrapSpend`, `wrapProduction`), the built-in commander (`wrapAI`), refuses a def to the lines and the builders (`allowBuild`), and keeps state by seat: rows on the economy line (`playerStatus`), actions on the card whatever is selected (`playerActions`) and orders that name no unit (`playerOrder`, a `contentAction` with no ids). Its presentation may extend the interface (`Hud`) as well as the renderer and the input. `mods/coal-power` and `mods/blueprints` in the registry are worked examples.
+A package declaring host `api: 4` may give the match a resource and stand its own buildings on the map. `resources` on the module (`{ id, label, start, cap, icon, color, after }`) declares a stock the host keeps for every seat: saved, shown on the economy line, and moved with `host.stocks` (`get`, `add`, `take`). `resourceCost(def, by)` prices a def in declared resources: a unit on a line is billed as it is built and waits when the stock is short, a blueprint is paid as ground is broken, a cancel returns what was paid, and for a line a `metal` key replaces the def's own metal price. `host.spawn(defId, owner, x, y)` stands a finished building or unit of the pack with no builder, a real one that is shot at, hidden by fog and saved; `host.remove(entity)` takes it away; defs named in `flatDefs` are buildings units drive over; `onRemoved(entity)` tells the module when one is gone. `mods/automation` in the registry is the worked example.
+The economy line at the top of the screen is a package's to dress, as data. A mark is a filled SVG path, `{ path, viewBox }` (24 × 24 unless it says otherwise, holes by the even-odd rule), drawn in the figure's `color` (`#rrggbb`) about 12 px across: one plain silhouette. A resource or a `playerStatus` row with an `icon` stands on the line as the metal does, its mark in a ring; a row also takes `rate` (what comes in a second), `max`, `fraction` (how far the ring is filled), `tone` (`warning`, `danger`) and `after` (`metal`, `power` or `units`, the figure it stands behind), and a row under a resource's own id adds to that resource's figure. `economy(player)` returns a look for the game's own figures and the resources, by id: `{ metal: { label, icon, color, short }, power: { label, icon, color, loss, short, back }, units: false }`. What is left out stays the game's, and `false` takes the figure off the line. The mark and the colour then stand wherever that player sees the figure, prices included. `short` is said when there is too little (for the power `{0}` is the pace of work and `{1}` of movement, per cent), `back` when the power is enough again, `loss` is the grid's losses on the card. It changes looks, never rules, and only for the players it is returned for. A game older than this shows such rows as plain words.
 A package may declare `assets: { resourceId: "relative/file.wav" }` (up to 256 entries, or 2048 with large capacity): recordings and pictures it loads by id, which travel with the folder, the packed file and a world like every other asset and count against the same total.
 
 The gameplay a package adds is documented by the mod that supplies it.
@@ -287,6 +289,7 @@ A def's module actions appear on its card; an action that names a `target` (`gro
 | `headquarters` | id | yes |  | this mod’s land headquarters definition |
 | `builder` | id | yes |  | this mod’s builder, on the ground, amphibious or an aircraft that hovers; the HQ must produce it and it must rebuild the HQ |
 | `roster` | id[] |  |  | permitted definitions, including prerequisites and upgrades; defaults to all definitions in this mod |
+| `voice` | { lines, others, radio } |  |  | what a player of this faction hears in Command’s place, before the mod’s own `voice` |
 
 A faction is selected per seat. It changes the headquarters, starting builders and allowed build/production roster; teams and victory rules still belong to the match. The chooser is hidden with only Steel Tide available. The HQ must produce its builder, and that builder must rebuild its HQ. Both must belong to this mod. A starting HQ has no prerequisites; its builder may require only that HQ. Roster building prerequisites must also be in the roster. Format 1 mods continue to work unchanged.
 
@@ -519,11 +522,11 @@ A `kit` replaces the game's buildings on every map that binds the variant: the l
 
 | field | type | required | default | meaning |
 | --- | --- | --- | --- | --- |
-| `wildlife` | boolean |  | true | the game’s creatures keep to this ground: the eagle soars over it and the fireflies rise from it at night; false is a dead world, and neither comes near |
+| `wildlife` | boolean |  | true | the game’s creatures keep to this ground: the eagle soars over it and the fireflies rise from it at night; false is a dead world, where no firefly rises, and a map that binds one has no eagle anywhere |
 | `wind` | number 0–1 |  | 1 | how much of the base’s wind is heard over it, as a share: 0 is a world with no air, silent |
 | `cover` | number 0–1 |  | 1 | how much of the base’s scrub stands on it, as a share: 0 is bare ground, 1 the base’s own bushes and tufts |
 
-What stands and lives on the variant's tiles besides its material, on every map that binds it: the base's scrub (grass's thickets, sand's tufts, snow's shrubs) scaled by `cover`, and the game's creatures — the eagle over the land, the fireflies over grass and marsh after dark — kept off it with `wildlife: false`. `wind` is how much of the base's wind is heard over it, none of it at 0. Decoration only: nothing in the sim reads it. A variant without `nature` keeps the base's.
+What stands and lives on the variant's tiles besides its material, on every map that binds it: the base's scrub (grass's thickets, sand's tufts, snow's shrubs) scaled by `cover`, and the game's creatures — the eagle over the land, the fireflies over grass and marsh after dark — kept off it with `wildlife: false`. An eagle roves the whole map, so a map that binds one such ground has none at all. `wind` is how much of the base's wind is heard over it, none of it at 0. Decoration only: nothing in the sim reads it. A variant without `nature` keeps the base's.
 
 `signTexture` is a 4×4 atlas of 16 square signs in row-major order; a building’s deterministic seed selects one cell. Use equal `fw`/`fh` divisible by 4 (128 recommended), with dark unlit backing and bright lettering or symbols. Pixels whose strongest RGB channel exceeds 120 emit their own color at night. The image is one frame, not a horizontal 16-frame animation strip. Missing sign artwork uses procedural glyphs.
 
@@ -868,6 +871,48 @@ With `scenes` the music follows the fighting as the player's side sees it. A hig
 Each supplied queue replaces that slot, plays in listed order and repeats, keeping the normal gaps, music volume and pause behavior. Keep built-in IDs to mix original tracks with your own; use only your own IDs for a complete replacement. Omitted queues keep the previous selection; an empty queue silences the slot. The last active pack supplying a slot wins. Disabling it restores the preceding pack or the original shuffle. A music-only pack uses `defs: []`. Victory and defeat remain unchanged. Tracks travel with the other mod assets, within the existing total asset limit.
 
 Built-in music IDs by original slot: menu: menu; setup: setup, cold-front; victory: victory; defeat: defeat; credits: credits; battle: action-stations, weapons-hold, contact-front, danger-close, steel-rain, hold-the-line, breach, final-count, last-reserve, stand-down. Any of these IDs may appear in a custom queue; an unshipped file is skipped.
+
+### Command's voice (`voice`)
+
+Command is the voice over the radio that calls out “Enemy sighted” or “Unit ready”. A mod may speak any of its lines from recordings of its own, or silence them:
+
+| field | type | required | default | meaning |
+| --- | --- | --- | --- | --- |
+| `lines` | { cue, takes }[] |  |  | the lines it speaks itself, one entry a cue |
+| `others` | game \| silent |  | game | every cue `lines` leaves out: `game` keeps what would have been heard without it, `silent` says nothing |
+| `radio` | boolean |  | true | its takes come through Command’s radio, a narrow band with a click at each end; false plays them as recorded |
+
+A line (`voice.lines[]`):
+
+| field | type | required | default | meaning |
+| --- | --- | --- | --- | --- |
+| `cue` | match.start \| objective.done \| objective.new \| victory \| defeat \| lastStand \| faction.enemyOut \| faction.allyOut \| built \| unit.ready \| upgrade.start \| upgrade.done \| power.low \| power.restored \| metal.out \| pop.cap \| place.blocked \| place.deposit \| place.metal \| place.ok \| sold \| attack.base \| attack.hq \| attack.units \| wave.incoming \| launch.detected \| fleet.run \| column.out \| relief \| fl.vp.taken \| fl.vp.enemy \| fl.vp.lost \| fl.vp.underAttack \| fl.sector.taken \| fl.sector.lost \| fl.sector.underAttack \| fl.cutOff \| fl.resupplied \| fl.reserve.low \| enemy.sighted \| unit.lost \| structure.lost \| promoted \| nuke.ready \| nuke.launch \| nuke.intercepted \| nuke.shotDown \| nuke.impact \| emp.ready \| emp.launch \| emp.impact \| saved | yes |  | the moment it is spoken at (see below) |
+| `takes` | path[] | yes |  | up to 8 MP3, Ogg or WAV paths relative to mod.json, one picked at random and never the same twice running; [] is silence |
+
+```json
+{
+  "voice": {
+    "lines": [
+      {
+        "cue": "enemy.sighted",
+        "takes": [
+          "voice/contact-1.mp3",
+          "voice/contact-2.mp3"
+        ]
+      },
+      {
+        "cue": "unit.lost",
+        "takes": []
+      }
+    ],
+    "others": "game"
+  }
+}
+```
+
+The pack's `voice` is heard by everybody while the mod is on. A faction may carry a `voice` of its own (`factions[].voice`), heard only by the player who holds it and before the pack's: four armies may speak four languages. For each cue the last active pack with something to say settles it, and `others: "silent"` is something to say about every cue. A line keeps its cue's urgency and its rest before it is heard again, whatever is recorded for it; one set of takes is heard in every language the game is played in, and the alert written on screen stays as it is. Keep a take short, under three seconds, since a more urgent line cuts it off. The crews' own answers to an order are the units' voices and not Command's.
+
+What Command says at each cue: `match.start` “Command online. Base established. The field is yours, commander.”; `objective.done` “Objective complete.”; `objective.new` “New objective received.”; `victory` “Victory. The enemy has been broken. Well fought, commander.”; `defeat` “Our forces have been overrun. Command is going dark.”; `lastStand` “Headquarters lost. No way to rebuild. Hold out, this is our last stand.”; `faction.enemyOut` “Enemy faction eliminated.”; `faction.allyOut` “An allied faction has fallen.”; `built` “Construction complete.”; `unit.ready` “Unit ready.”; `upgrade.start` “Upgrade started.”; `upgrade.done` “Upgrade complete.”; `power.low` “Power shortage. Production is slowing.”; `power.restored` “Power restored.”; `metal.out` “Out of metal. Work has stalled.”; `pop.cap` “Unit cap reached.”; `place.blocked` “Cannot build there.”; `place.deposit` “Extractors must stand on a deposit.”; `place.metal` “Insufficient metal.”; `place.ok` “Building.”; `sold` “Structure sold.”; `attack.base` “Our building is under attack.”; `attack.hq` “Headquarters under attack!”; `attack.units` “Our forces are under attack.”; `wave.incoming` “Enemy attack wave inbound.”; `launch.detected` “Sarsar launch detected. Impact in five seconds.”; `fleet.run` “Enemy ships in the channel. Intercept them.”; `column.out` “A column is on the highway. Cut it off.”; `relief` “Reinforcements have arrived.”; `fl.vp.taken` “Victory point secured.”; `fl.vp.enemy` “The enemy has taken a victory point.”; `fl.vp.lost` “We have lost a victory point.”; `fl.vp.underAttack` “The enemy is taking our victory point.”; `fl.sector.taken` “Sector secured.”; `fl.sector.lost` “Sector lost.”; `fl.sector.underAttack` “The enemy is moving into our sector.”; `fl.cutOff` “Supply line cut. A sector is cut off.”; `fl.resupplied` “Supply line restored.”; `fl.reserve.low` “Our reserve is running low.”; `enemy.sighted` “Enemy sighted.”; `unit.lost` “Unit lost.”; `structure.lost` “Structure destroyed.”; `promoted` “Unit promoted.”; `nuke.ready` “Nuclear warhead ready.”; `nuke.launch` “Warning. Nuclear launch detected.”; `nuke.intercepted` “Warhead intercepted.”; `nuke.shotDown` “Our warhead has been shot down.”; `nuke.impact` “Nuclear detonation confirmed.”; `emp.ready` “EMP warhead ready.”; `emp.launch` “Warning. EMP launch detected.”; `emp.impact` “EMP detonation confirmed. Systems down.”; `saved` “Game saved.”.
 
 ### A sound (`sounds[]`)
 
